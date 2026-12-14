@@ -1,4 +1,4 @@
-"""Check, download, register, and verify friday:v11-allrounder from Kaggle GPU output."""
+"""Check, download/stage, and register friday:v11-omni in Ollama."""
 
 from __future__ import annotations
 
@@ -13,8 +13,10 @@ ROOT = Path(__file__).parent.parent
 KERNEL_SLUG = "thisisdarkstar/friday-0-5b-v11-allrounder"
 KAGGLE_BIN = ROOT / ".venv" / "Scripts" / "kaggle.exe"
 DOWNLOAD_DIR = ROOT / "models" / "kaggle_v11_output"
-GGUF_DEST = ROOT / "models" / "friday-v11-allrounder-q8.gguf"
-MODELFILE_PATH = ROOT / "modelfiles" / "Modelfile.v11-allrounder"
+GGUF_DEST = ROOT / "models" / "friday-v11-omni-q8.gguf"
+LEGACY_GGUF = ROOT / "models" / "friday-v11-allrounder-q8.gguf"
+MODELFILE_PATH = ROOT / "modelfiles" / "Modelfile.v11-omni"
+OLLAMA_TAG = "friday:v11-omni"
 
 
 def load_kaggle_env() -> dict[str, str]:
@@ -39,6 +41,41 @@ def check_status(env: dict[str, str]) -> str:
     return out
 
 
+def register_in_ollama(src_gguf: Path) -> int:
+    GGUF_DEST.parent.mkdir(parents=True, exist_ok=True)
+    if src_gguf.resolve() != GGUF_DEST.resolve():
+        shutil.copy2(src_gguf, GGUF_DEST)
+    size_mb = GGUF_DEST.stat().st_size / (1024 ** 2)
+    print(f"[+] Staged {GGUF_DEST} ({size_mb:.1f} MB)")
+
+    print(f"[*] Registering {OLLAMA_TAG} in Ollama...")
+    c_res = subprocess.run(
+        ["ollama", "create", OLLAMA_TAG, "-f", str(MODELFILE_PATH)],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if c_res.stdout:
+        print(c_res.stdout.strip())
+    if c_res.returncode != 0:
+        print(c_res.stderr, file=sys.stderr)
+        return c_res.returncode
+
+    cp_res = subprocess.run(
+        ["ollama", "cp", OLLAMA_TAG, "friday:latest"],
+        capture_output=True,
+        text=True,
+    )
+    if cp_res.stdout:
+        print(cp_res.stdout.strip())
+    if cp_res.returncode != 0:
+        print(cp_res.stderr, file=sys.stderr)
+        return cp_res.returncode
+
+    print(f"[+] Successfully registered {OLLAMA_TAG} and updated friday:latest!")
+    return 0
+
+
 def pull_and_deploy(env: dict[str, str]) -> int:
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     print(f"[*] Downloading Kaggle outputs to {DOWNLOAD_DIR}...")
@@ -55,49 +92,36 @@ def pull_and_deploy(env: dict[str, str]) -> int:
         print("[-] No .gguf file found in Kaggle output yet.", file=sys.stderr)
         return 1
 
-    src_gguf = ggufs[0]
-    GGUF_DEST.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src_gguf, GGUF_DEST)
-    size_mb = GGUF_DEST.stat().st_size / (1024 ** 2)
-    print(f"[+] Staged {GGUF_DEST} ({size_mb:.1f} MB)")
-
-    print("[*] Registering friday:v11-allrounder in Ollama...")
-    c_res = subprocess.run(
-        ["ollama", "create", "friday:v11-allrounder", "-f", str(MODELFILE_PATH)],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-    )
-    print(c_res.stdout)
-    if c_res.returncode != 0:
-        print(c_res.stderr, file=sys.stderr)
-        return c_res.returncode
-
-    cp_res = subprocess.run(
-        ["ollama", "cp", "friday:v11-allrounder", "friday:latest"],
-        capture_output=True,
-        text=True,
-    )
-    print(cp_res.stdout)
-    if cp_res.returncode != 0:
-        print(cp_res.stderr, file=sys.stderr)
-        return cp_res.returncode
-
-    print("[+] Successfully registered friday:v11-allrounder and updated friday:latest!")
-    return 0
+    return register_in_ollama(ggufs[0])
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Monitor/deploy v11 Kaggle output")
+    parser = argparse.ArgumentParser(description="Monitor/deploy v11 Ollama model (friday:v11-omni)")
     parser.add_argument("--status", action="store_true", help="Only print Kaggle kernel status")
+    parser.add_argument("--gguf", type=Path, help="Register an already-downloaded local GGUF file")
     args = parser.parse_args()
+
+    if args.status:
+        env = load_kaggle_env()
+        check_status(env)
+        return 0
+
+    if args.gguf:
+        if not args.gguf.is_file():
+            print(f"[-] GGUF file not found: {args.gguf}", file=sys.stderr)
+            return 1
+        return register_in_ollama(args.gguf)
+
+    # Auto-detect locally downloaded GGUF if present in models/
+    for candidate in (GGUF_DEST, LEGACY_GGUF):
+        if candidate.is_file():
+            print(f"[*] Found local GGUF: {candidate}")
+            return register_in_ollama(candidate)
 
     env = load_kaggle_env()
     status = check_status(env)
-    if args.status:
-        return 0
     if "COMPLETE" not in status:
-        print("[*] Kernel has not finished yet. Re-run once status is COMPLETE.")
+        print("[*] Kernel has not finished yet. Re-run once COMPLETE or pass --gguf <path>.")
         return 0
     return pull_and_deploy(env)
 
