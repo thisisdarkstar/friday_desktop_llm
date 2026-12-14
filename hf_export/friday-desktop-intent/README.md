@@ -81,6 +81,12 @@ configs:
     path: subsets/v10_blend/train.jsonl
   - split: validation
     path: subsets/v10_blend/validation.jsonl
+- config_name: v11_blend
+  data_files:
+  - split: train
+    path: subsets/v11_blend/train.jsonl
+  - split: validation
+    path: subsets/v11_blend/validation.jsonl
 ---
 
 # FRIDAY DesktopIntent Dataset 🖥️⚡
@@ -104,7 +110,8 @@ This repository provides multiple configurations via the Hugging Face `datasets`
 | **`v7_productivity`** | **~3,400** | v7's productivity-focused subset (new desktop/app/process tools). |
 | **`v8_blend`** | **~15,100** | Deduped, rebalanced blend (v5 core restored to 28%, v7 cut to 2x) plus a 34-case hard-case replay. Planned tool intents preserved. |
 | **`v9_blend`** | **~15,800** | v8 plus the shortcut-schema fix, 20 new hard cases for the v8 gate failures, and v5 core lifted to ~32%. |
-| **`v10_blend` (Definitive)** | **29,551** | **⭐ Recommended (Master Corpus)**: 100% unified MCP schema, single-key GUI guard (`press_key`), read-only inspection safety (`get_system_theme`), zero hallucinations, and all 18 planned future tools preserved. |
+| **`v10_blend` (Definitive)** | **29,551** | 100% unified MCP schema, single-key GUI guard (`press_key`), read-only inspection safety (`get_system_theme`), zero hallucinations, and all 18 planned future tools preserved. |
+| **`v11_blend` (All-Rounder)** | **40,798** | **⭐ Recommended (Latest Master Corpus)**: Full 250-tool coverage (all 248 active FRIDAY MCP + native router tools with >=18 unique train rows each), `standby`, `analyze_screen`, explicit memory tools (`remember_fact`, `recall_memory`, `forget_memory`, `add_learned_rule`), `undo_last_action`, voice-ASR preambles, confirmation/prior-action follow-ups, praise shield, and live refinement rescues (0 conflicts, 0 leaks). |
 
 ---
 

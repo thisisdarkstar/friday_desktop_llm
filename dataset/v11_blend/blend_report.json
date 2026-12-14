@@ -1,0 +1,57 @@
+{
+  "weights": {
+    "synthetic_full": 1,
+    "calibration": 2,
+    "v4_perfect": 2,
+    "v5_precision": 3,
+    "v6_daily_essentials": 2,
+    "v7_productivity": 2,
+    "allrounder_coverage": 3,
+    "hardcase_replay": 6
+  },
+  "empty_chat_questions_repaired": 0,
+  "train_v11_priority_resolutions": 5,
+  "train_duplicates_removed": 7634,
+  "train_unresolved_semantic_conflicts": 0,
+  "train_arg_variants_resolved": 31,
+  "train_overrides_applied": 40,
+  "validation_v11_priority_resolutions": 1,
+  "validation_duplicates_removed": 613,
+  "validation_unresolved_semantic_conflicts": 0,
+  "validation_arg_variants_resolved": 4,
+  "validation_overrides_applied": 16,
+  "validation_rows_removed_as_train_leak": 447,
+  "v11_battery_contamination_count": 0,
+  "train_total": 40798,
+  "validation_total": 4997,
+  "unique_per_subset": {
+    "synthetic_full": 7233,
+    "v4_perfect": 324,
+    "v5_precision": 1561,
+    "v6_daily_essentials": 2444,
+    "allrounder_coverage": 5224,
+    "v7_productivity": 3431,
+    "calibration": 88,
+    "hardcase_replay": 106
+  },
+  "exposures_per_subset": {
+    "synthetic_full": 7233,
+    "v4_perfect": 648,
+    "v5_precision": 4683,
+    "v6_daily_essentials": 4888,
+    "allrounder_coverage": 15672,
+    "v7_productivity": 6862,
+    "calibration": 176,
+    "hardcase_replay": 636
+  },
+  "exposure_share_pct": {
+    "synthetic_full": 17.73,
+    "v4_perfect": 1.59,
+    "v5_precision": 11.48,
+    "v6_daily_essentials": 11.98,
+    "allrounder_coverage": 38.41,
+    "v7_productivity": 16.82,
+    "calibration": 0.43,
+    "hardcase_replay": 1.56
+  }
+}
