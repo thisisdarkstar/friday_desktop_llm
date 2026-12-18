@@ -337,7 +337,7 @@ configs:
 
 The **FRIDAY DesktopIntent Dataset** is a high-precision, production-grade function-calling dataset designed specifically for training ultra-fast Small Language Models (SLMs) such as **Qwen2.5-0.5B** and **SmolLM2** to act as real-time local Windows desktop neural routers.
 
-Originally built for the **FRIDAY AI Assistant**, this dataset enables sub-300ms deterministic neural routing across **55 distinct MCP tool categories**, replacing thousands of lines of fragile regex parsers.
+Originally built for the **FRIDAY AI Assistant**, this dataset enables sub-300ms deterministic neural routing across **250 distinct tool categories**, including 248 active FRIDAY MCP tools and native router tools, replacing thousands of lines of fragile regex parsers.
 
 ---
 
@@ -371,20 +371,24 @@ benchmark_ds = load_dataset("your-username/friday-desktop-intent", "benchmark")
 
 ---
 
-## 🛠️ Supported Desktop Tool Primitives (55 Tools)
+## 🛠️ Supported Tool Primitives (250 Tools)
 
-1. **Filesystem**: `create_directory`, `delete_file`, `copy_file`, `move_file`, `organize_directory_by_type`
-2. **Calendar & Scheduling**: `create_calendar_event`, `list_calendar_events`, `delete_calendar_event`
-3. **Voice & Assistant TTS**: `switch_tts_voice`, `list_tts_voices`
-4. **Communication & Messaging**: `send_whatsapp_message`, `send_telegram_message`, `compose_email`, `read_emails`, `create_word_document`
-5. **System Sound & Audio**: `mute_audio`, `set_volume`, `change_volume`, `get_volume`
-6. **Display & Toggles**: `set_brightness`, `change_brightness`, dark mode, night light, Wi-Fi, Bluetooth
-7. **System Diagnostics**: `get_battery_status`, `get_system_info`, `get_time`, `get_date`
-8. **Apps & Windows**: `launch_app`, `close_app`, `manage_window`, `snap_window`, workspace layout presets
-9. **Browser & Tabs**: `search_in_browser`, `browser_tab_action`, `browser_navigate`
-10. **Shortcuts & Timers**: `press_shortcut`, `take_screenshot`, `create_timer`, `calculate`, `take_note`
-11. **Assistant Standby**: `chat_response` (handles "friday go to sleep" safely without locking the computer)
-12. **Cloud Reasoning Delegation**: `delegate_to_reasoning_model` (strictly escalates open-ended coding, advanced math, and PDF analysis to cloud LLMs)
+The latest **v11 blend** covers **250 unique tool categories** across the unified MCP and native router vocabulary. Major domains include:
+
+1. **System & Hardware**: volume, brightness, power, battery, monitors, network, clipboard, toast notifications, and system settings
+2. **Window & Desktop Control**: launch, close, switch, focus, minimize, maximize, restore, resize, move, snap, and workspace presets
+3. **Browser & Web**: navigation, tabs, search, text extraction, screenshots, DOM snapshots, interactive clicks/types, media, PDFs, and crawling
+4. **Mouse, Keyboard & Vision**: pointer movement, clicks, text/field actions, shortcuts, screen captures, OCR, coordinate normalization, and UI inspection
+5. **Filesystem & Documents**: directories, file operations, archives, search, file metadata, PDF/DOCX/text tools, and project workspaces
+6. **Calendar & Scheduling**: events, recurring tasks, timers, alarms, reminders, shutdowns, and iCalendar export
+7. **Communication & Productivity**: email, WhatsApp, Telegram, Slack, Word/PDF documents, notes, contacts, charts, and presentations
+8. **Development & Automation**: terminal commands, Python/code execution, code patching/refactoring, Git, Docker, package installation, and sandbox tools
+9. **Media & Entertainment**: music, Spotify, YouTube, playlists, video/download tools, screen/monitor recording, OBS, Steam, and Hue lights
+10. **Research & Knowledge**: web/news/Wikipedia search, deep research, article extraction, image search, and second-brain memory
+11. **Memory & Personalization**: remember/recall/forget facts, learned rules, workspace profiles, and assistant preferences
+12. **Cloud, Safety & Dialogue**: reasoning delegation, clarification, standby, autonomous coding goals, confirmation-sensitive actions, and chat responses
+
+The v11 corpus is schema-verified against the live tool registry and ensures every active tool has at least 18 unique training prompts and validation coverage.
 
 ---
 
